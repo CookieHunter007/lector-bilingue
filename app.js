@@ -244,15 +244,19 @@ function lookup(w, next) {
     if (d[p] && !phr.includes(p)) phr.push(p); }
   const vb = /(ed|ing)$/.test(k) || (DIC.x[k] && !/s$/.test(k));
   const order = (e, l) => e === k || !vb ? l : [...l.filter(q => q[0] === 'verbo'), ...l.filter(q => q[0] !== 'verbo')];
-  return [...phr.slice(0, 2), ...B].slice(0, 3).map(e => ({ w: e, s: order(e, d[e]).slice(0, 4), base: e !== k && !e.includes(' ') }));
+  const ordE = (e, l) => e === k || !vb ? l : [...l.filter(q => q[0] === 'verb'), ...l.filter(q => q[0] !== 'verb')];
+  return [...phr.slice(0, 2), ...B].slice(0, 3).map(e => ({ w: e, s: order(e, d[e]).slice(0, 4), en: DIC.e?.[e] && ordE(e, DIC.e[e]).slice(0, 4), base: e !== k && !e.includes(' ') }));
 }
 function dicHtml(r) {
-  return r.map(e => `<div class="de"><b>${esc(e.w)}${e.base ? ` <small>· forma base de «${esc(cur.w)}»</small>` : ''}</b><ol>${e.s.map(([p, t]) => `<li><i>${esc(p)}</i>${esc(t)}</li>`).join('')}</ol></div>`).join('');
+  const en = cfg.dl === 'en', sw = `<div class="dl" role="group" aria-label="Idioma del diccionario"><button data-dl="es" aria-pressed="${!en}">Español</button><button data-dl="en" aria-pressed="${en}">English</button></div>`;
+  return sw + r.map(e => { const L = en && e.en ? e.en : e.s, miss = en && !e.en;
+    return `<div class="de"${en && !miss ? ' lang="en"' : ''}><b>${esc(e.w)}${e.base ? ` <small>· ${en ? 'base form of' : 'forma base de'} «${esc(cur.w)}»</small>` : ''}</b>${miss ? '<small class="nm">No English definition; showing Spanish.</small>' : ''}<ol>${L.map(([p, t, x]) => `<li><i>${esc(p)}</i>${esc(t)}${x ? `<span class="ex">“${esc(x)}”</span>` : ''}</li>`).join('')}</ol></div>`; }).join('');
 }
+$('wD').onclick = e => { const b = e.target.closest('[data-dl]'); if (b && cur) { setCfg('dl', b.dataset.dl); $('wD').innerHTML = dicHtml(cur.dic); } };
 function fillDic() {
   if (!cur || cur.l !== 'en') { $('wD').innerHTML = ''; return; }
   if (!DIC) { $('wD').innerHTML = '<p class="de" style="color:var(--mut)">Cargando diccionario…</p>'; const c = cur; loadDic().then(() => { if (cur === c) { fillDic(); bookGl(); } else if (!DIC) $('wD').innerHTML = ''; }); return; }
-  cur.dic = lookup(cur.w, cur.next); $('wD').innerHTML = dicHtml(cur.dic);
+  cur.dic = lookup(cur.w, cur.next); $('wD').innerHTML = cur.dic.length ? dicHtml(cur.dic) : '';
 }
 function bookGl() {
   const s = cur.g, d = cur.dic?.length;
