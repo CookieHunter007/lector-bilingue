@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Lector bilingüe</title>
+<meta name="claude:search" content="Lector de libros bilingüe para el teléfono: se cargan dos EPUB del mismo libro, uno en inglés y otro en español, y la página empareja sus párrafos y oraciones. Se alterna entre inglés, mezcla, ambos y español; al tocar una palabra aparece su significado en un diccionario inglés-español y su traducción en el libro, y se guarda vocabulario. Pantalla de biblioteca verde petróleo con un libro abierto, lector de papel claro, sepia o noche. Parecido a un e-reader con textos paralelos.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="fonts.css">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0d3d45"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lector"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+/* Dos tintas: el inglés en tinta negra, el español en coral. Biblioteca en verde petróleo. */
+:root{color-scheme:light dark;--pet:#0d3d45;--pet2:#14525c;--cor:#ff7a59;--bg:light-dark(#fff,#0c1719);--ink:light-dark(#172023,#d9e2e2);--mut:light-dark(#5a686b,#94a5a7);--line:light-dark(#dfe5e5,#24363a);--es:light-dark(#b23a1c,#ff9b80);--hit:light-dark(#ffe3da,#43261f);--card:light-dark(#fff,#13262a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-tone=claro]{color-scheme:light}:root[data-tone=noche]{color-scheme:dark}
+:root[data-tone=sepia]{color-scheme:light;--bg:#f3e6cc;--ink:#3a2c1c;--mut:#75614a;--line:#ddcba9;--es:#9c3414;--hit:#f7cfb6;--card:#faf1de}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Familjen Grotesk',system-ui,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;min-height:44px}
+:focus-visible{outline:3px solid var(--cor);outline-offset:2px}[hidden]{display:none!important}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+.view{height:100%;overflow-y:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#lib{background:var(--pet);color:#fff}
+#lib>div{max-width:620px;margin:auto;padding:28px 20px 48px}
+#lib h1{font-size:clamp(34px,10vw,48px);line-height:1.05;margin:0 0 8px;letter-spacing:-.02em}
+#lib p{margin:0;color:#c9dfe1}
+#open{display:block;width:100%;margin:22px 0 24px}
+.cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border-radius:14px;background:var(--cor);color:#2a0d04;font-weight:700;font-size:18px}
+#file{position:absolute;opacity:0;width:1px;height:1px}#file:focus-visible+.cta{outline:3px solid #fff;outline-offset:3px}
+#msg{margin-top:14px!important;padding:12px 14px;border-radius:12px;background:var(--pet2);color:#fff!important}
+#prog{margin-top:14px;padding:14px;border-radius:12px;background:var(--pet2)}#prog div{height:8px;border-radius:4px;background:#0a2f36;margin-top:10px;overflow:hidden}#prog i{display:block;height:100%;width:0;background:var(--cor)}
+#lib h2{font-size:20px;margin:34px 0 10px}
+.bk{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;border-top:1px solid #2a656f}
+.bk>button:first-child{display:grid;grid-template-columns:62px minmax(0,1fr);gap:14px;align-items:center;text-align:left;padding:14px 0}
+.cv{width:62px;height:92px;border-radius:4px;object-fit:cover;background:var(--cor);display:grid;place-items:center;color:#2a0d04;font:600 30px Literata,serif}
+.bk b{display:block;font-size:18px;line-height:1.25}.bk small{display:block;color:#c9dfe1;font-size:14px}
+.bar{height:4px;background:#2a656f;border-radius:2px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--cor)}
+.ib{width:44px;height:44px;display:grid;place-items:center}
+#vocBtn{display:flex;width:100%;align-items:center;justify-content:space-between;border-block:1px solid #2a656f;min-height:60px;font-weight:700;font-size:18px}
+</style>
+<main id="lib" class="view"><div>
+<h1>Lector bilingüe</h1><p>Leé en inglés y pasá al español en la misma línea cuando lo necesites.</p>
+<svg id="open" viewBox="0 0 360 176" role="img" aria-label="Libro abierto con la página izquierda en inglés y la derecha en español, unidas línea por línea">
+<path d="M14 158q83-20 166 6 83-26 166-6l6 8q-90-16-172 8-82-24-172-8z" fill="#072a30"/>
+<path d="M18 26q82-20 162 8v128q-80-26-162-8z" fill="#fff"/><path d="M342 26q-82-20-162 8v128q80-26 162-8z" fill="#fff1ec"/>
+<path d="M150 25q18 3 30 9v128q-12-5-30-8z" fill="#d6e2e3"/><path d="M210 25q-18 3-30 9v128q12-5 30-8z" fill="#f3d3c7"/>
+<g fill="none" stroke-width="6" stroke-linecap="round"><g stroke="#172023"><path d="M36 48q52-9 104 2M36 66q42-7 84-1M36 102q50-8 100 2M36 120q30-5 62-3"/></g><path d="M36 84q52-9 104 2" stroke="#ff7a59"/>
+<g stroke="#d9927d"><path d="M324 48q-52-9-104 2M296 65q-42-5-76 3M324 102q-50-8-104 2M280 118q-30-3-60 3"/></g><path d="M324 84q-52-9-104 2" stroke="#ff7a59"/></g>
+<path d="M146 87q34 10 68 0" fill="none" stroke="#ff7a59" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"/>
+</svg>
+<input type="file" id="file" multiple aria-label="Elegir los dos EPUB"><label for="file" class="cta" id="cta">Cargar los dos EPUB</label>
+<p id="off" style="margin-top:10px;font-size:14px" hidden>✓ Lista para usar sin conexión</p><p id="msg" role="status" hidden></p><div id="prog" hidden><span id="step"></span><div><i id="pbar"></i></div></div>
+<h2>Tus libros</h2><div id="books"></div>
+<h2>Para repasar</h2><button id="vocBtn"><span>Palabras guardadas</span><span id="vocN">0</span></button>
+</div></main>
+
+<style>
+/* Lector como libro: páginas, texto justificado con sangría y menús que aparecen al tocar el centro */
+#rd{height:100%;position:relative;display:flex;flex-direction:column;--mx:26px;--lh:1.6}
+#scr{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;overflow-anchor:none;touch-action:pan-y}
+#txt{max-width:calc(660px + 2 * var(--mx));margin:auto;padding:12px var(--mx) 40px;font-family:var(--ff,Literata),Georgia,serif;font-size:var(--fs,19px);line-height:var(--lh)}
+.paged #scr{overflow:hidden;touch-action:none}
+.paged #txt{max-width:none;height:100%;margin:0;padding:6px var(--mx);column-width:var(--cw);column-gap:var(--gap);column-fill:auto}
+.p p{margin:0;text-indent:1.4em;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;orphans:2;widows:2}
+.just .p p{text-align:justify}
+.p.h p{text-indent:0;text-align:center;font-weight:600;font-size:1.3em;line-height:1.25;margin:1.4em 0 1.1em;break-after:avoid;hyphens:manual}
+.p.h+.p p:first-child,.p:first-child p:first-child{text-indent:0}
+.es{color:var(--es)}.only .es{color:inherit}
+.dos .p{margin-bottom:.8em}.dos .p p.es{text-indent:0;font-size:.88em;margin-top:.15em}
+[data-x].hit{background:var(--hit);border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.nav{display:flex;gap:10px;padding:2em 0 0;break-inside:avoid}.nav button{flex:1;border:1px solid var(--line);border-radius:12px;font:700 16px 'Familjen Grotesk',sans-serif;min-height:52px}
+#foot{flex:none;height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--mx) env(safe-area-inset-bottom);font-size:13px;color:var(--mut);cursor:pointer}
+/* Barra de arriba: manija que se arrastra hacia abajo para abrir el menú */
+#run{flex:none;position:relative;z-index:2;height:46px;margin:6px 10px 0;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:14px;background:light-dark(#ffffffb8,#ffffff1c);border:1px solid light-dark(#0000000f,#ffffff14);box-shadow:0 2px 12px light-dark(#0000000d,#0004);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;color:var(--ink);width:auto}
+[data-tone=sepia] #run{background:#fff8ea99}
+#run .pill{position:absolute;top:5px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--mut);opacity:.55}
+#run b{flex:1;font-size:14px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:4px}
+#run small{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:2px;padding-top:4px;white-space:nowrap}
+#run svg{width:18px;height:18px}
+.nudge #run .pill{animation:nudge 1.4s ease-in-out 3}@keyframes nudge{50%{transform:translateY(5px);opacity:1}}
+#drw{position:absolute;left:0;right:0;top:0;z-index:3;background:var(--bg);border-radius:0 0 20px 20px;box-shadow:0 10px 40px #0003;padding:4px 10px 0;transform:translateY(-105%);transition:transform .25s ease;touch-action:none;font-family:'Familjen Grotesk',system-ui,sans-serif}
+#rd.ui #drw{transform:none}#drw.drag{transition:none}
+#drw header{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center}
+#drw .lab{max-width:560px;margin:10px auto 4px;font-size:14px;color:var(--mut)}
+#grab{display:block;width:100%;height:30px;margin-top:6px;cursor:grab}#grab i{display:block;width:40px;height:4px;margin:auto;border-radius:2px;background:var(--mut);opacity:.55}
+#pl{height:3px;max-width:560px;margin:10px auto 0;background:var(--line);border-radius:2px;overflow:hidden}#pl i{display:block;height:100%;background:var(--cor)}
+#pct{max-width:560px;margin:4px auto 0;font-size:13px;color:var(--mut);text-align:right}
+#aa{display:block;width:100%}#aa2{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:560px;margin:12px auto 0;border:1px solid var(--line);border-radius:12px;font-weight:700}
+#chT{font-weight:700;font-size:17px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:560px;margin:auto;background:light-dark(#eaf0f0,#13262a);border-radius:12px;padding:3px}
+[data-tone=sepia] #modes{background:#e6d5b3}
+#modes button{border-radius:10px;font-weight:700;font-size:15px}#modes [aria-pressed=true]{background:var(--pet);color:#fff}
+#mixr{display:flex;align-items:center;gap:12px;max-width:560px;margin:0 auto;font-size:14px;color:var(--mut)}input[type=range]{flex:1;height:44px;accent-color:var(--cor);width:100%}
+#hint{cursor:pointer;position:absolute;left:16px;right:16px;top:60px;z-index:1;max-width:420px;margin:auto;background:var(--pet);color:#fff;border-radius:14px;padding:12px 16px;font-size:15px;box-shadow:0 8px 30px #0003}
+</style>
+<section id="rd" hidden>
+<div id="run" role="button" tabindex="0" aria-label="Abrir menú: idioma, capítulos y letra"><span class="pill"></span><b id="runT"></b><small>Menú<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></small></div>
+<div id="scr"><div id="txt"></div></div>
+<div id="foot"><span id="pgN"></span><span id="pcN"></span></div>
+<p id="hint" hidden>Arrastrá hacia abajo la barra de arriba (o tocala) para cambiar de idioma, ir a otro capítulo o cambiar la letra. Para pasar de página, deslizá o tocá los bordes.</p>
+<div id="drw" role="dialog" aria-label="Menú">
+<header><button class="ib" id="back" aria-label="Volver a la biblioteca"><svg class="i"><path d="M15 5l-7 7 7 7"/></svg></button><button id="chT" aria-label="Capítulos"></button><span></span></header>
+<p class="lab">Idioma</p>
+<div id="modes" role="group" aria-label="Idioma"><button data-m="en">English</button><button data-m="mix">Mezcla</button><button data-m="dos">Ambos</button><button data-m="es">Español</button></div>
+<label id="mixr" hidden><span id="mixl"></span><input type="range" id="mix" min="10" max="90" step="10" aria-label="Porcentaje en inglés"></label>
+<button id="aa"><span id="aa2"><b style="font-size:18px;font-family:Literata,serif">Aa</b> Letra, tamaño y fondo</span></button>
+<div id="pl"><i></i></div><p id="pct"></p>
+<button id="grab" aria-label="Cerrar menú"><i></i></button>
+</div>
+</section>
+
+<style>
+#veil{position:fixed;inset:0;background:#0006;z-index:2}
+.sh{position:fixed;font-family:'Familjen Grotesk',system-ui,sans-serif;z-index:3;left:0;right:0;bottom:0;max-width:620px;margin:auto;max-height:78%;overflow-y:auto;background:var(--card);color:var(--ink);border-radius:20px 20px 0 0;padding:18px 20px max(20px,env(safe-area-inset-bottom));box-shadow:0 -8px 40px #0004}
+.sh h2{margin:0;font-size:26px;line-height:1.15;overflow-wrap:anywhere}.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gl{font-size:19px;color:var(--es);font-weight:700;margin:2px 0 0}.gl small{color:var(--mut);font-weight:500;font-size:14px}
+.sn{font:17px/1.5 Literata,serif;margin:12px 0 0;white-space:pre-line}.sn mark{background:var(--hit);color:inherit;border-radius:3px}
+.ac{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.ac button,.ch{border:1px solid var(--line);border-radius:12px;padding:0 14px;font-weight:700;font-size:15px}.ac .pri{background:var(--pet);color:#fff;border-color:var(--pet)}
+#wD{margin-top:6px}.de{margin:8px 0 0}.de b{font-size:17px}.de b small{font-weight:500;color:var(--mut);font-size:14px}.de ol{margin:2px 0 0;padding-left:22px}.de li{line-height:1.4;margin:3px 0}.de li i{font-style:normal;color:var(--mut);font-size:14px;margin-right:4px}
+.gl small.lb{display:block;color:var(--mut);font-weight:500;font-size:13px;margin-top:10px}.src{font-size:13px;color:var(--mut);margin:14px 0 0}.src a{color:inherit}
+#ai{white-space:pre-line;margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.ro{display:block;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line);line-height:1.35}.ro[aria-current]{color:var(--es);font-weight:700}.ro small{display:block;color:var(--mut);font-size:14px}
+#q{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 14px;font-size:16px;margin:12px 0}
+.set{margin:16px 0 0}.set>span{display:block;color:var(--mut);font-size:15px}.set div{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.ch[aria-pressed=true]{background:var(--pet);color:#fff;border-color:var(--pet)}
+.vo{display:grid;grid-template-columns:minmax(0,1fr) 44px;border-top:1px solid var(--line);align-items:center}.vo>button:first-child{text-align:left;padding:12px 0}.vo b{font-size:18px}.vo small{display:block;font:15px/1.45 Literata,serif;color:var(--mut)}
+</style>
+<div id="veil" hidden></div>
+<div class="sh" id="wS" role="dialog" aria-label="Palabra" hidden><div class="top"><h2 id="wW"></h2><button class="ib" data-close aria-label="Cerrar"><svg class="i"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="wD"></div><p class="gl" id="wG"></p><p class="sn" id="wT"></p><div class="ac"><button class="pri" id="wSave">Guardar</button><button id="wSay" hidden>Escuchar</button><button id="wSayS" hidden>Escuchar oración</button><button id="wP"></button><button id="wAI" hidden>Explicar con Claude</button></div><p id="ai" hidden></p><p class="src">Diccionario: Wiktionary y Wikcionario (<a href="LICENSE-diccionario.txt">detalles</a>), <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a></p></div>
+<div class="sh" id="cS" role="dialog" aria-label="Capítulos" hidden><div class="top"><h2>Capítulos</h2><button class="ib" data-close aria-label="Cerrar"><svg class="i"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><input id="q" type="search" placeholder="Buscar en inglés o español" autocomplete="off"><div id="cL"></div></div>
+<div class="sh" id="aS" role="dialog" aria-label="Aspecto" hidden><div class="top"><h2>Aspecto</h2><button class="ib" data-close aria-label="Cerrar"><svg class="i"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="set"><span>Letra</span><div id="fonts"></div></div>
+<label class="set" style="display:block"><span>Tamaño</span><input type="range" id="fs" min="14" max="30" step="1"></label>
+<div class="set"><span>Interlineado</span><div id="lhs"><button class="ch" data-v="1.4">Compacto</button><button class="ch" data-v="1.6">Normal</button><button class="ch" data-v="1.85">Amplio</button></div></div>
+<div class="set"><span>Márgenes</span><div id="mxs"><button class="ch" data-v="14">Estrechos</button><button class="ch" data-v="26">Normales</button><button class="ch" data-v="42">Anchos</button></div></div>
+<div class="set"><span>Alineación</span><div id="jus"><button class="ch" data-v="1">Justificado</button><button class="ch" data-v="0">A la izquierda</button></div></div>
+<div class="set"><span>Lectura</span><div id="pgs"><button class="ch" data-v="1">Páginas</button><button class="ch" data-v="0">Desplazamiento</button></div></div>
+<div class="set"><span>Fondo</span><div id="tones"><button class="ch" data-t="">Automático</button><button class="ch" data-t="claro">Claro</button><button class="ch" data-t="sepia">Sepia</button><button class="ch" data-t="noche">Noche</button></div></div>
+<div class="set" id="rateS" hidden><span>Velocidad de la voz</span><div id="rates"><button class="ch" data-r="0.7">Lenta</button><button class="ch" data-r="0.85">Media</button><button class="ch" data-r="1">Normal</button></div></div></div>
+<div class="sh" id="vS" role="dialog" aria-label="Palabras guardadas" hidden><div class="top"><h2>Palabras guardadas</h2><button class="ib" data-close aria-label="Cerrar"><svg class="i"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p id="vH" style="color:var(--mut)"></p><div id="vL"></div></div>
+
+<script src="jszip.min.js"></script>
+<script src="align.js"></script><script src="epub.js"></script><script src="app.js"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const o=document.getElementById('off');if(o)o.hidden=false}).catch(()=>{}))</script>
+</body></html>
