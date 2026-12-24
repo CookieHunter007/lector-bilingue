@@ -158,16 +158,17 @@ const move = (el, n) => el.style.transform = n ? `translateX(${-n * step}px)` : 
 const leaf = $('leaf'), flap = $('flap'), shade = $('shade');
 let leafTxt = null, turning = null;
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
-const parts = on => { leaf.style.visibility = on ? 'visible' : 'hidden'; flap.hidden = shade.hidden = !on; };
-function prepLeaf() { if (!leafTxt) { leafTxt = txt.cloneNode(true); leafTxt.removeAttribute('id'); leaf.replaceChildren(leafTxt); } }
+const parts = on => { leaf.style.opacity = on ? 1 : 0; flap.hidden = shade.hidden = !on; };
+function prepLeaf() { if (!leafTxt) { leafTxt = txt.cloneNode(true); leafTxt.removeAttribute('id'); $('leafIn').replaceChildren(leafTxt); } }
 let prepT; const prepSoon = () => { clearTimeout(prepT); prepT = setTimeout(() => B && !rd.hidden && paged() && !turning && prepLeaf(), 300); };
 function showLeaf(n) { prepLeaf(); move(leafTxt, n); parts(true); } // copia de la página n, encima de la real
-function fold(k) { // k: 0 = hoja plana a la derecha, 1 = ya pasó a la izquierda
-  turning.k = k; const W = leaf.clientWidth, x = W * (1 - k);
-  leaf.style.clipPath = `inset(0 ${W - x}px 0 0)`;
-  flap.style.left = 2 * x - W + 'px'; flap.style.width = W - x + 'px';
-  shade.style.left = x + 'px'; shade.style.opacity = Math.min(1, (1 - k) * 4);
+// k: 0 = hoja plana a la derecha, 1 = ya pasó a la izquierda. Solo mueve capas: no redibuja nada
+function frames(k) {
+  const W = turning.W ||= leaf.clientWidth, x = W * (1 - k), tx = v => `translateX(${v}px)`;
+  return [[leaf, { transform: tx(x - W) }], [$('leafIn'), { transform: tx(W - x) }], [flap, { transform: `${tx(2 * x - W)} scaleX(${k})` }],
+    [shade, { transform: tx(x), opacity: Math.min(1, (1 - k) * 4) }]];
 }
+function fold(k) { turning.k = k; for (const [el, css] of frames(k)) Object.assign(el.style, css); }
 function startTurn(d) { // prepara la hoja; devuelve false si cambia de capítulo
   stopTurn(); const n = pg + d; if (n < 0 || n >= np) return false;
   if (d > 0) { showLeaf(pg); move(txt, n); turning = { d, n }; fold(0); }
@@ -175,15 +176,14 @@ function startTurn(d) { // prepara la hoja; devuelve false si cambia de capítul
   return true;
 }
 function animate(to, done) {
-  const t = turning, from = t.k, t0 = performance.now(), ms = 140 + 260 * Math.abs(to - from);
-  t.done = done;
-  const frame = now => { if (turning !== t) return; const u = Math.min(1, (now - t0) / ms); fold(from + (to - from) * (1 - (1 - u) ** 2.4));
-    if (u < 1) t.raf = requestAnimationFrame(frame); else stopTurn(); };
-  t.raf = requestAnimationFrame(frame);
+  const t = turning, ms = 120 + 200 * Math.abs(to - t.k), end = frames(to); t.done = done;
+  if (!leaf.animate) { fold(to); return stopTurn(); }
+  t.anims = frames(t.k).map(([el, css], n) => el.animate([css, end[n][1]], { duration: ms, easing: 'cubic-bezier(.3,.55,.35,1)', fill: 'forwards' }));
+  t.anims[0].onfinish = () => turning === t && stopTurn();
 }
 function stopTurn() { // termina en el acto la vuelta que esté en curso
-  const t = turning; if (!t) return; turning = null; cancelAnimationFrame(t.raf);
-  parts(false); t.done ? t.done() : move(txt, pg);
+  const t = turning; if (!t) return; turning = null;
+  parts(false); t.done ? t.done() : move(txt, pg); t.anims?.forEach(a => a.cancel());
 }
 function endTurn(yes) { // completa o devuelve la hoja
   const { d, n } = turning, back = pg;
@@ -193,8 +193,10 @@ const lines = p => { const r = document.createRange(); r.selectNodeContents(p); 
 function top() { // primer párrafo visible y cuánto se leyó de él
   const R = scr.getBoundingClientRect();
   if (paged()) {
-    for (const p of txt.querySelectorAll('.p')) { const L = lines(p), k = L.findIndex(q => q.right > R.left + 2 && q.left < R.right - 2);
-      if (k >= 0) return { i: +p.dataset.i, f: k / L.length }; if (L.length && L[0].left > R.right) break; }
+    const P = txt.querySelectorAll('.p'); let a = 0, z = P.length;
+    while (a < z) { const m = a + z >> 1, r = P[m].getClientRects(); r.length && r[r.length - 1].right > R.left + 2 ? z = m : a = m + 1; }
+    for (let n = a; n < P.length; n++) { const L = lines(P[n]), k = L.findIndex(q => q.right > R.left + 2 && q.left < R.right - 2);
+      if (k >= 0) return { i: +P[n].dataset.i, f: k / L.length }; if (L.length && L[0].left > R.right) break; }
   } else {
     for (const p of txt.querySelectorAll('.p')) { const r = p.getBoundingClientRect(); if (r.bottom > R.top + 10) return { i: +p.dataset.i, f: Math.max(0, (R.top + 8 - r.top) / r.height) }; }
   }
