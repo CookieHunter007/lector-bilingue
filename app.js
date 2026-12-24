@@ -106,7 +106,7 @@ function openBook(b) {
   if (!b.first) { b.first = b.chapters.map(c => { const i = b.pairs.findIndex(p => p.a[0] >= c.a && p.a[1] > p.a[0]); return i < 0 ? b.pairs.length : i; }); b.first[0] = 0;
     b.cum = [0]; for (const p of b.pairs) b.cum.push(b.cum[b.cum.length - 1] + p.x.reduce((s, x) => s + x[0].length, 0)); }
   try { sessionStorage.setItem('open', b.id); } catch {}
-  $('lib').hidden = true; rd.hidden = false; ui(false);
+  $('lib').hidden = true; rd.hidden = false; ui(false); theme();
   if ((cfg.hint || 0) < 2) { $('hint').hidden = false; rd.classList.add('nudge'); setCfg('hint', 2); }
   const p = pos[b.id], s = Math.max(0, b.chapters.findIndex(c => /prolog|pr[oó]logo|^(chapter |cap[ií]tulo )?(1|one|uno|i)\b/i.test(c.t)));
   go(Math.min(p?.i ?? b.first[s], b.pairs.length - 1), p?.f || 0);
@@ -259,7 +259,7 @@ $('foot').onclick = () => ui(true);
 $('hint').onclick = () => { $('hint').hidden = true; rd.classList.remove('nudge'); };
 $('modes').onclick = e => { const m = e.target.dataset.m; if (!m) return; const t = top(); flip.clear(); setCfg('mode', m); go(t.i, t.f); };
 $('mix').oninput = e => { const t = top(); setCfg('mix', +e.target.value); go(t.i, t.f); };
-$('back').onclick = () => { save(); rd.hidden = true; $('lib').hidden = false; B = null; try { sessionStorage.removeItem('open'); } catch {} library(); };
+$('back').onclick = () => { save(); rd.hidden = true; $('lib').hidden = false; B = null; try { sessionStorage.removeItem('open'); } catch {} library(); theme(); };
 // toques: deslizar o bordes pasan página, palabra abre el diccionario, centro muestra el menú
 let t0 = null, swiped = false;
 scr.addEventListener('pointerdown', e => { t0 = { x: e.clientX, y: e.clientY, at: e.timeStamp }; swiped = false; });
@@ -388,7 +388,23 @@ function look() { const r = document.documentElement; cfg.tone ? r.dataset.tone 
   const pr = (id, v) => document.querySelectorAll(`#${id} [data-v]`).forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === v));
   pr('lhs', cfg.lh); pr('mxs', cfg.mx); pr('jus', cfg.just); pr('pgs', cfg.paged);
   document.querySelectorAll('[data-font]').forEach(b => b.setAttribute('aria-pressed', b.dataset.font === cfg.font));
-  document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === cfg.tone)); document.querySelectorAll('[data-r]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.r === cfg.rate)); }
+  document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === cfg.tone)); document.querySelectorAll('[data-r]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.r === cfg.rate)); theme(); }
+// ---------- claro u oscuro ----------
+const SUN = '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>';
+const MOON = '<svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.500 4a8.500 8.500 0 1010.500 10.500z"/></svg>';
+const sysDark = matchMedia('(prefers-color-scheme:dark)');
+function dark() { const d = document.documentElement.dataset; return d.tone ? d.tone === 'noche' : d.theme ? d.theme === 'dark' : sysDark.matches; }
+function theme() { // el botón muestra a qué modo se pasa
+  const d = dark(), name = d ? 'Claro' : 'Oscuro';
+  for (const b of document.querySelectorAll('.tg')) { b.innerHTML = (d ? SUN : MOON) + (b.id === 'tgL' ? `<span>${name}</span>` : ''); b.setAttribute('aria-label', 'Modo ' + name.toLowerCase()); }
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = $('lib').hidden ? (d ? '#07191b' : '#163f43') : (d ? '#24575c' : '#fffbf1');
+}
+document.querySelectorAll('.tg').forEach(b => b.onclick = () => {
+  if (!dark()) { setCfg('light', cfg.tone); setCfg('tone', 'noche'); } else setCfg('tone', cfg.light === 'sepia' ? 'sepia' : 'claro');
+  look();
+});
+sysDark.addEventListener?.('change', theme);
+new MutationObserver(theme).observe(document.documentElement, { attributeFilter: ['data-theme'] });
 $('fonts').innerHTML = FONTS.map(([f, n]) => `<button class="ch" data-font="${f}" style="font-family:${ffOf(f).replace(/"/g, "'")},serif;font-weight:400;font-size:17px">${n}</button>`).join('');
 let previewed = false;
 $('aa').onclick = () => { sheet('aS'); if (!previewed) { previewed = true; FONTS.forEach(([f]) => f && document.fonts.load(`16px "${f}"`).catch(() => {})); } };

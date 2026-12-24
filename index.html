@@ -22,37 +22,40 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 </style></head><body>
 
 <style>
-#lib{background:var(--grain),radial-gradient(130% 70% at 50% 0,#24575c 0,#143a3f 55%,#0c2629 100%);color:#f4ead5}
+#lib{--gold:light-dark(#86601c,#d8b46a);--soft:light-dark(#6a5a44,#c3d6d0);background:var(--grain),radial-gradient(130% 70% at 50% 0,light-dark(#fffbf1,#24575c) 0,light-dark(#f5ebd5,#143a3f) 55%,light-dark(#eadcbd,#0c2629) 100%);color:light-dark(#2c241b,#f4ead5)}
 #lib>div{max-width:620px;margin:auto;padding:30px 20px 48px}
 #lib h1{font:italic 400 clamp(38px,11vw,52px)/1 var(--serif);margin:0;text-align:center}
-#lib h1+p{margin:10px auto 0;max-width:30ch;text-align:center;color:#cfdfd9;font:18px/1.4 var(--serif)}
+#lib h1+p{margin:10px auto 0;max-width:30ch;text-align:center;color:var(--soft);font:18px/1.4 var(--serif)}
 #lib h1+p::after,#lib h2::after{content:'';display:block;width:120px;height:9px;margin:14px auto 0;background:linear-gradient(var(--gold),var(--gold)) left center/48px 1px no-repeat,linear-gradient(var(--gold),var(--gold)) right center/48px 1px no-repeat,radial-gradient(circle,var(--gold) 3px,#0000 4px)}
-#open{display:block;width:100%;max-width:340px;margin:18px auto 16px;filter:drop-shadow(0 12px 14px #0005)}
+#open{display:block;width:100%;max-width:340px;margin:18px auto 16px;filter:drop-shadow(0 12px 14px light-dark(#5a3d1033,#0005))}
 #lib.has #open{display:none}
-.cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border-radius:12px;background:linear-gradient(#e9cb87,#cfa658);color:#2d1e04;font:700 20px var(--serif);box-shadow:0 1px 0 #fff6 inset,0 6px 16px #0005}
-#lib.has #cta{background:none;color:var(--gold);border:1px dashed #d8b46a99;box-shadow:none;margin-top:22px}
+.cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border-radius:12px;background:linear-gradient(#e9cb87,#cfa658);color:#2d1e04;font:700 20px var(--serif);box-shadow:0 1px 0 #fff6 inset,0 6px 16px light-dark(#5a3d1033,#0005)}
+#lib.has #cta{background:none;color:var(--gold);border:1px dashed var(--gold);box-shadow:none;margin-top:22px}
 #file{position:absolute;opacity:0;width:1px;height:1px}#file:focus-visible+.cta{outline:3px solid #fff;outline-offset:3px}
 #msg{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--pet2);color:#fff}
-#prog{margin-top:14px;padding:14px;border-radius:12px;background:#0006}#prog div{height:6px;border-radius:4px;background:#0006;margin-top:10px;overflow:hidden}#prog i{display:block;height:100%;width:0;background:var(--gold)}
-#off{text-align:center;color:#a9c7bd}
+#prog{margin-top:14px;padding:14px;border-radius:12px;background:light-dark(#0000000f,#0006)}#prog div{height:6px;border-radius:4px;background:light-dark(#0000001f,#0006);margin-top:10px;overflow:hidden}#prog i{display:block;height:100%;width:0;background:var(--gold)}
+#off{text-align:center;color:var(--soft)}
 #lib h2{font:italic 400 27px/1.1 var(--serif);text-align:center;margin:34px 0 18px}
 #books{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));row-gap:28px}
 .bk{position:relative;text-align:center}
 .bk>button:first-child{display:flex;flex-direction:column;align-items:center;width:100%;padding:0}
-.shelf{display:flex;align-items:flex-end;justify-content:center;width:100%;height:202px;border-bottom:11px solid #6b4a2b;border-image:linear-gradient(#a27a4b 0 30%,#6b4a2b 30% 75%,#3f2a17 75%) 0 0 11 0;box-shadow:0 12px 14px -8px #000a}
+.shelf{display:flex;align-items:flex-end;justify-content:center;width:100%;height:202px;border-bottom:11px solid #6b4a2b;border-image:linear-gradient(#a27a4b 0 30%,#6b4a2b 30% 75%,#3f2a17 75%) 0 0 11 0;box-shadow:0 12px 14px -8px light-dark(#5a3d1055,#000a)}
 .tome{position:relative;width:124px;height:186px;border-radius:2px 6px 6px 2px;box-shadow:3px 0 0 -1px #efe6cf,4px 0 0 -1px #a99d7f,6px 0 0 -2px #efe6cf,10px 6px 14px #0007}
 .tome::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#0006 0,#fff4 4%,#0003 8%,#0000 16%)}
 .cv{display:block;width:100%;height:100%;border-radius:inherit;object-fit:cover}
 span.cv{display:flex;align-items:center;justify-content:center;padding:14px;background:var(--grain),linear-gradient(135deg,#8c3b2a,#5c2118);color:#f0d9a0;font:italic 21px/1.15 var(--serif);text-align:center;overflow:hidden}
 span.cv::before{content:'';position:absolute;inset:9px 8px 9px 14px;border:1px solid #d8b46a;outline:1px solid #d8b46a66;outline-offset:2px}
 .tome i{position:absolute;z-index:1;top:-4px;right:12px;min-width:30px;padding:6px 3px 11px;background:var(--cor);color:#fff;font:700 12px/1 'Familjen Grotesk',sans-serif;font-style:normal;clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
-.bk b{display:block;margin-top:12px;padding:0 8px;font:600 18px/1.15 var(--serif)}.bk small{display:block;padding:0 8px;color:#bcd2cb;font:italic 15px/1.3 var(--serif)}
+.bk b{display:block;margin-top:12px;padding:0 8px;font:600 18px/1.15 var(--serif)}.bk small{display:block;padding:0 8px;color:var(--soft);font:italic 15px/1.3 var(--serif)}
 .ib{width:44px;height:44px;display:grid;place-items:center}
-.bk>.ib{margin:2px auto 0;color:#cfdfd9;opacity:.5}.bk>.ib svg{width:18px;height:18px}
-#vocBtn{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:62px;padding:0 18px;border-radius:12px;background:#00000038;border:1px solid #d8b46a55;font:600 20px var(--serif)}
+.bk>.ib{margin:2px auto 0;color:var(--soft);opacity:.55}.bk>.ib svg{width:18px;height:18px}
+#vocBtn{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:62px;padding:0 18px;border-radius:12px;background:light-dark(#ffffff80,#00000038);border:1px solid light-dark(#86601c55,#d8b46a55);font:600 20px var(--serif)}
 #vocN{color:var(--gold)}
+.tg{display:flex;align-items:center;justify-content:center;gap:8px;min-width:44px}
+#tgL{margin:-14px -4px 6px auto;padding:0 14px;border-radius:22px;border:1px solid light-dark(#86601c55,#d8b46a55);font:600 17px var(--serif);color:var(--gold)}#tgL svg{width:19px;height:19px}
 </style>
 <main id="lib" class="view"><div>
+<button class="tg" id="tgL"></button>
 <h1>Lector bilingüe</h1><p>Leé en inglés y pasá al español en la misma línea cuando lo necesites.</p>
 <svg id="open" viewBox="0 0 360 176" role="img" aria-label="Libro abierto con la página izquierda en inglés y la derecha en español, unidas línea por línea">
 <path d="M14 158q83-20 166 6 83-26 166-6l6 8q-90-16-172 8-82-24-172-8z" fill="#072a30"/>
@@ -132,7 +135,7 @@ span.cv::before{content:'';position:absolute;inset:9px 8px 9px 14px;border:1px s
 </div>
 <p id="hint" hidden>Arrastrá hacia abajo la barra de arriba (o tocala) para cambiar de idioma, ir a otro capítulo o cambiar la letra. Para pasar de página, deslizá o tocá los bordes.</p>
 <div id="drw" role="dialog" aria-label="Menú">
-<header><button class="ib" id="back" aria-label="Volver a la biblioteca"><svg class="i"><path d="M15 5l-7 7 7 7"/></svg></button><button id="chT" aria-label="Capítulos"></button><span></span></header>
+<header><button class="ib" id="back" aria-label="Volver a la biblioteca"><svg class="i"><path d="M15 5l-7 7 7 7"/></svg></button><button id="chT" aria-label="Capítulos"></button><button class="tg" id="tgR"></button></header>
 <p class="lab">Idioma</p>
 <div id="modes" role="group" aria-label="Idioma"><button data-m="en">English</button><button data-m="mix">Mezcla</button><button data-m="dos">Ambos</button><button data-m="es">Español</button></div>
 <label id="mixr" hidden><span id="mixl"></span><input type="range" id="mix" min="10" max="90" step="10" aria-label="Porcentaje en inglés"></label>
